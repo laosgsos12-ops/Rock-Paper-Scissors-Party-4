@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="th" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RPS Party 4" />
+  <meta name="description" content="เกมเป่ายิ้งฉุบปาร์ตี้ 4 คน เล่นได้ทั้งออนไลน์และออฟไลน์ ออกแบบสำหรับมือถือ Android" />
+  <title>Rock Paper Scissors Party 4</title>
+
+  <!-- Dynamic PWA Manifest Link (Populated via JavaScript) -->
+  <link rel="manifest" id="dynamic-manifest" />
+  <link rel="icon" type="image/png" href="https://placehold.co/192x192/6366f1/ffffff.png?text=RPS4" />
+  <link rel="apple-touch-icon" href="https://placehold.co/192x192/6366f1/ffffff.png?text=RPS4" />
+
+  <!-- Google Fonts: Inter & Prompt for crisp Thai + Latin typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pixel: {
+              lightBg: '#f4f6fb',
+              darkBg: '#0b0f19',
+              primary: '#4f46e5',
+              primaryDark: '#818cf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       GOOGLE PIXEL (MATERIAL YOU) + LIQUID GLASS DESIGN TOKENS
+       Lightweight, GPU-composited animations optimized for Galaxy A55 (120Hz)
+       ========================================================================== */
+    :root {
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16), transparent 42%),
+                     radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.14), transparent 40%),
+                     radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.10), transparent 45%),
+                     #f4f6fb;
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-surface-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+    }
+
+    html.dark {
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22), transparent 45%),
+                     radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.16), transparent 42%),
+                     radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.15), transparent 48%),
+                     #0b0f19;
+      --glass-surface: rgba(23, 31, 48, 0.72);
+      --glass-surface-strong: rgba(30, 41, 59, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: 'Prompt', 'Inter', system-ui, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Liquid Glass Card */
+    .liquid-glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .liquid-glass-strong {
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Tactile Material You Buttons */
+    .pixel-btn {
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease, background-color 0.2s ease;
+      will-change: transform;
+    }
+    .pixel-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    /* Weapon Card Selection */
+    .weapon-card {
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.18s ease, background-color 0.18s ease;
+      will-change: transform;
+    }
+    .weapon-card:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    /* Lightweight Keyframe Animations (GPU-only transform & opacity) */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes bounceReveal {
+      0% { opacity: 0; transform: scale(0.65); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-reveal {
+      animation: bounceReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Allow text selection in code blocks */
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- ========================================================================
+       FLOATING TOAST NOTIFICATION CONTAINER (Replaces alert() cleanly)
+       ======================================================================== -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- ========================================================================
+       TOP APP BAR (Material You Pill Navigation)
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 px-3 pt-3 pb-1">
+    <div class="max-w-4xl mx-auto liquid-glass rounded-full px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Logo & Title -->
+      <button id="btn-home-logo" class="flex items-center gap-2.5 text-left pixel-btn focus:outline-none">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5.5" r="2.5" />
+            <rect x="4.5" y="14.5" width="5" height="5" rx="1.2" />
+            <polygon points="17 14 20 19.5 14 19.5" />
+            <path d="M10.2 7.4 7.8 14.5M13.8 7.4 16.2 14" opacity="0.65" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>RPS Party 4</span>
+            <span id="network-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="network-badge-text">พร้อมใช้งาน</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">เป่ายิ้งฉุบ 2–4 คน ออนไลน์ &amp; ออฟไลน์</p>
+        </div>
+      </button>
+
+      <!-- Right Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" title="เปิด/ปิดเสียงเอฟเฟกต์" class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-slate-700 dark:text-slate-200 pixel-btn" aria-label="เปิดหรือปิดเสียง">
+          <span id="icon-sound" class="flex items-center justify-center">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+              <path d="M16 9a5 5 0 0 1 0 6" />
+              <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Theme Toggle (System / Light / Dark) -->
+        <button id="btn-theme-toggle" title="สลับโหมดสีหน้าจอ" class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-slate-700 dark:text-slate-200 pixel-btn" aria-label="สลับธีม">
+          <span id="icon-theme" class="flex items-center justify-center">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Setup / PWA / Firebase Rules Guide -->
+        <button id="btn-open-guide" title="คู่มือติดตั้ง PWA & Firebase Rules" class="h-10 px-3 rounded-full liquid-glass flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 pixel-btn">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="21" x2="14" y1="4" y2="4" />
+            <line x1="10" x2="3" y1="4" y2="4" />
+            <line x1="21" x2="12" y1="12" y2="12" />
+            <line x1="8" x2="3" y1="12" y2="12" />
+            <line x1="21" x2="16" y1="20" y2="20" />
+            <line x1="12" x2="3" y1="20" y2="20" />
+            <line x1="14" x2="14" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="10" y2="14" />
+            <line x1="16" x2="16" y1="18" y2="22" />
+          </svg>
+          <span class="hidden sm:inline">คู่มือ &amp; Rules</span>
+        </button>
+
+        <!-- Auth Profile Pill (Visible when signed in) -->
+        <button id="btn-user-profile" class="hidden h-10 pl-1.5 pr-3 rounded-full liquid-glass flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100 pixel-btn">
+          <img id="header-user-avatar" src="https://placehold.co/64x64/6366f1/ffffff?text=U" alt="Avatar" class="w-7 h-7 rounded-full object-cover bg-indigo-500" onerror="this.src='https://placehold.co/64x64/6366f1/ffffff?text=U'" />
+          <span id="header-user-name" class="max-w-[76px] truncate">ผู้เล่น</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION VIEWPORT
+       ======================================================================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 flex flex-col justify-center">
+
+    <!-- ======================================================================
+         VIEW 1: HOME & MODE SELECTION
+         ====================================================================== -->
+    <section id="view-home" class="space-y-4 animate-pop-in">
+      <!-- Hero Banner -->
+      <div class="liquid-glass rounded-3xl p-5 sm:p-7 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 mb-3">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9Z" />
+          </svg>
+          <span>Material You + Liquid Glass</span>
+          <span>•</span>
+          <span>รองรับสูงสุด 4 คน</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
+          Rock Paper Scissors <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">Party 4</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
+          ศึกเป่ายิ้งฉุบสุดมันส์ เล่นพร้อมกันสูงสุด 4 คน เลือกเล่นบนมือถือเครื่องเดียวแบบออฟไลน์ หรือสร้างห้องออนไลน์แข่งกับเพื่อนแบบเรียลไทม์
+        </p>
+
+        <!-- Quick Weapon Rule Pill Strip (Vector Icons) -->
+        <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white/55 dark:bg-slate-800/55 px-4 py-2 rounded-2xl border border-white/60 dark:border-white/10">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="14" y="18" width="9" height="17" rx="4.5" />
+              <rect x="23" y="15" width="9" height="19" rx="4.5" />
+              <rect x="32" y="16" width="9" height="18" rx="4.5" />
+              <rect x="41" y="20" width="9" height="15" rx="4.5" />
+              <path d="M14 33v7c0 6.6 5.4 12 12 12h12c6.6 0 12-5.4 12-12v-6" />
+              <rect x="19" y="31" width="22" height="9" rx="4.5" fill="currentColor" fill-opacity="0.14" />
+            </svg>
+            <span>ค้อนชนะกรรไกร</span>
+          </span>
+          <span class="opacity-35">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M25 34 17 14a4.2 4.2 0 0 1 7.8-3.1L32 29" />
+              <path d="M32 29 39.2 10.9A4.2 4.2 0 0 1 47 14l-8 20" />
+              <path d="M17 34v7c0 7.7 6.3 14 14 14h4c7.7 0 14-6.3 14-14v-6a4.5 4.5 0 0 0-9 0" />
+              <rect x="18" y="33" width="21" height="9" rx="4.5" fill="currentColor" fill-opacity="0.14" />
+            </svg>
+            <span>กรรไกรชนะกระดาษ</span>
+          </span>
+          <span class="opacity-35">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 33V16a3.5 3.5 0 0 1 7 0v14" />
+              <path d="M25 30V12a3.5 3.5 0 0 1 7 0v18" />
+              <path d="M32 30V14a3.5 3.5 0 0 1 7 0v17" />
+              <path d="M39 31V19a3.5 3.5 0 0 1 7 0v21c0 8.3-6.7 15-15 15h-3c-7.2 0-13-5.8-13-13v-7a3.5 3.5 0 0 1 7 0v3" />
+            </svg>
+            <span>กระดาษชนะค้อน</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Mode Cards Grid (Responsive Portrait & Landscape) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- CARD A: OFFLINE MODE (1 Device Pass & Play) -->
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-t-2 border-t-amber-400/70">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="20" x="5" y="2" rx="2.5" ry="2.5" />
+                  <line x1="12" x2="12.01" y1="18" y2="18" />
+                </svg>
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                ไม่ต้องใช้อินเทอร์เน็ต
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">โหมดออฟไลน์ (1 เครื่อง)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              เล่นบนมือถือเครื่องเดียว 2–4 คน ผลัดกันเลือกแบบซ่อนตัวเลือก แล้วเปิดผลพร้อมกันทุกครั้ง
+            </p>
+          </div>
+
+          <button id="btn-start-offline-setup" class="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-base shadow-md pixel-btn flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" fill="currentColor" fill-opacity="0.25" />
+            </svg>
+            <span>เล่นโหมดออฟไลน์</span>
+          </button>
+        </div>
+
+        <!-- CARD B: ONLINE MODE (Firebase Auth + Realtime Database) -->
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-t-2 border-t-indigo-500/70">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                  <path d="M2 12h20" />
+                </svg>
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                ออนไลน์ 2–4 เครื่อง
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">โหมดออนไลน์ (Real-time)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              สร้างห้องรหัส 6 หลัก แชร์ลิงก์ชวนเพื่อนเข้าห้อง เลือกพร้อมกันแบบป้องกันโกงและบันทึกสถิติจริง
+            </p>
+          </div>
+
+          <!-- Auth Section when NOT signed in -->
+          <div id="online-auth-box" class="space-y-2.5">
+            <button id="btn-google-login" class="w-full min-h-[52px] rounded-2xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 font-bold text-sm sm:text-base shadow-sm pixel-btn flex items-center justify-center gap-2.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span>เข้าสู่ระบบด้วย Google</span>
+            </button>
+
+            <button id="btn-guest-login" class="w-full min-h-[50px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md pixel-btn flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4.5" />
+                <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+              </svg>
+              <span>เล่นแบบ Guest (ไม่ต้องสมัคร)</span>
+            </button>
+          </div>
+
+          <!-- Online Room Actions when SIGNED IN -->
+          <div id="online-room-actions" class="hidden space-y-3">
+            <!-- User Stats Mini Bar -->
+            <div class="rounded-2xl bg-indigo-500/10 dark:bg-indigo-400/10 px-3.5 py-2.5 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-indigo-700 dark:text-indigo-300 truncate" id="home-signed-in-name">ผู้เล่นออนไลน์</span>
+                <span id="home-auth-provider-badge" class="px-2 py-0.5 rounded-full text-[10px] bg-white/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">Guest</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 font-semibold text-slate-700 dark:text-slate-200">
+                <span title="จำนวนครั้งที่ชนะ" class="inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                  </svg>
+                  <span id="stat-wins">0</span>
+                </span>
+                <span title="จำนวนแมตช์ที่เล่น" class="inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4" />
+                  </svg>
+                  <span id="stat-games">0</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Create Room -->
+            <button id="btn-open-create-room" class="w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white font-bold text-base shadow-md pixel-btn flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>สร้างห้องใหม่ (รหัส 6 หลัก)</span>
+            </button>
+
+            <!-- Join Room by 6-Digit Code -->
+            <div class="flex items-stretch gap-2">
+              <input id="input-join-code" type="text" inputmode="numeric" maxlength="6" placeholder="ใส่รหัสห้อง 6 หลัก" class="flex-1 min-w-0 min-h-[50px] px-4 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-center font-extrabold tracking-[0.25em] text-lg text-slate-900 dark:text-white placeholder:tracking-normal placeholder:font-normal placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-join-room" class="min-h-[50px] px-5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm sm:text-base pixel-btn shrink-0">
+                เข้าร่วม
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom PWA Install Banner (Shown when installable or on mobile) -->
+      <div id="pwa-install-banner" class="liquid-glass rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">ติดตั้งลงหน้าจอหลัก Android (PWA)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300">เปิดเล่นเต็มจอได้ทันที ทำงานลื่นบน Samsung Galaxy A55 และเล่นออฟไลน์ได้</p>
+          </div>
+        </div>
+        <button id="btn-trigger-pwa-install" class="w-full sm:w-auto min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm pixel-btn shrink-0">
+          ติดตั้งแอป / ดูวิธีติดตั้ง
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: OFFLINE SETUP SCREEN
+         ====================================================================== -->
+    <section id="view-offline-setup" class="hidden space-y-4 animate-pop-in">
+      <div class="liquid-glass rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-amber-600 dark:text-amber-300">โหมดออฟไลน์ • 1 เครื่อง</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">ตั้งค่าการแข่งขัน</h2>
+          </div>
+          <button id="btn-offline-back-home" class="h-10 px-4 rounded-full liquid-glass text-xs font-semibold pixel-btn">
+            ← กลับหน้าหลัก
+          </button>
+        </div>
+
+        <!-- Select Player Count (2, 3, 4) -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            จำนวนผู้เล่น (2–4 คน)
+          </label>
+          <div class="grid grid-cols-3 gap-2.5" id="offline-player-count-group">
+            <button type="button" data-count="2" class="offline-count-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn border-2 border-indigo-600 bg-indigo-600 text-white">2 คน</button>
+            <button type="button" data-count="3" class="offline-count-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn liquid-glass text-slate-800 dark:text-slate-200">3 คน</button>
+            <button type="button" data-count="4" class="offline-count-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn liquid-glass text-slate-800 dark:text-slate-200">4 คน</button>
+          </div>
+        </div>
+
+        <!-- Select Total Rounds (5 or 10) -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            จำนวนรอบการแข่งขัน
+          </label>
+          <div class="grid grid-cols-2 gap-2.5" id="offline-round-count-group">
+            <button type="button" data-rounds="5" class="offline-round-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn border-2 border-indigo-600 bg-indigo-600 text-white">5 รอบ (เกมเร็ว)</button>
+            <button type="button" data-rounds="10" class="offline-round-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn liquid-glass text-slate-800 dark:text-slate-200">10 รอบ (จัดเต็ม)</button>
+          </div>
+        </div>
+
+        <!-- Player Names Inputs -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            ชื่อผู้เล่นแต่ละคน
+          </label>
+          <div id="offline-player-names-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <button id="btn-launch-offline-game" class="w-full min-h-[56px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold text-lg shadow-lg pixel-btn flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21 6 3" fill="currentColor" fill-opacity="0.25" />
+          </svg>
+          <span>เริ่มเกมเป่ายิ้งฉุบ</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: OFFLINE GAME ARENA (Pass & Play with Secret Curtain)
+         ====================================================================== -->
+    <section id="view-offline-game" class="hidden space-y-4 animate-pop-in">
+      <!-- Top Round & Live Scoreboard Strip -->
+      <div class="liquid-glass rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">
+              รอบที่ <span id="off-current-round">1</span> / <span id="off-total-rounds">5</span>
+            </span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">โหมดออฟไลน์</span>
+          </div>
+          <button id="btn-quit-offline-game" class="h-9 px-3 rounded-full liquid-glass text-xs font-semibold text-rose-600 dark:text-rose-400 pixel-btn">
+            ออกเกม
+          </button>
+        </div>
+
+        <!-- Player Score Chips -->
+        <div id="off-scoreboard" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- STAGE A: PASS DEVICE PRIVACY CURTAIN -->
+      <div id="off-stage-curtain" class="liquid-glass rounded-3xl p-6 sm:p-8 text-center space-y-5 animate-pop-in">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-300">ซ่อนตัวเลือกเพื่อความยุติธรรม</p>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            ส่งมือถือให้ <span id="off-turn-player-name" class="text-indigo-600 dark:text-indigo-400">ผู้เล่น 1</span>
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            ห้ามผู้เล่นคนอื่นแอบดูหน้าจอ เมื่อพร้อมแล้วกดปุ่มด้านล่างเพื่อเลือกอาวุธ
+          </p>
+        </div>
+        <button id="btn-off-ready-pick" class="w-full max-w-sm mx-auto min-h-[58px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-md pixel-btn flex items-center justify-center gap-2.5 px-4">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+            <path d="M2 12a10 10 0 0 1 18-6" />
+            <path d="M2 16h.01" />
+            <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+            <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+            <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+            <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+          </svg>
+          <span>ฉันคือ <span id="off-btn-player-name">ผู้เล่น 1</span> — พร้อมเลือก</span>
+        </button>
+      </div>
+
+      <!-- STAGE B: SECRET WEAPON PICKER (Custom Vector Artwork) -->
+      <div id="off-stage-pick" class="hidden liquid-glass rounded-3xl p-5 sm:p-7 text-center space-y-5 animate-pop-in">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            กำลังเลือกเงียบๆ
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+            ตาของ <span id="off-picker-name" class="text-indigo-600 dark:text-indigo-400">ผู้เล่น 1</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">แตะเลือกค้อน กระดาษ หรือกรรไกร (ระบบจะซ่อนทันทีที่เลือก)</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto">
+          <button type="button" data-weapon="rock" class="off-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-indigo-500 text-indigo-600 dark:text-indigo-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="13" y="18" width="9.5" height="17" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="22.5" y="14" width="9.5" height="20" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="32" y="15.5" width="9.5" height="18.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="41.5" y="19.5" width="9.5" height="15.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <path d="M13 33v7c0 6.6 5.4 12 12 12h14c6.6 0 12-5.4 12-12v-6" fill="currentColor" fill-opacity="0.08" />
+              <rect x="18" y="31" width="23" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">ค้อน</span>
+          </button>
+
+          <button type="button" data-weapon="paper" class="off-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-emerald-500 text-emerald-600 dark:text-emerald-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 34V16a3.8 3.8 0 0 1 7.6 0v15" />
+              <path d="M24.6 31V11.5a3.8 3.8 0 0 1 7.6 0V31" />
+              <path d="M32.2 31V13.5a3.8 3.8 0 0 1 7.6 0V32" />
+              <path d="M39.8 32V19a3.8 3.8 0 0 1 7.6 0v21c0 8.3-6.7 15-15 15h-3.4c-7.2 0-13-5.8-13-13v-7a3.8 3.8 0 0 1 7.6 0v3.5" fill="currentColor" fill-opacity="0.1" />
+              <path d="M24 42c3.5-2.5 9.5-2.5 13 0" opacity="0.55" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">กระดาษ</span>
+          </button>
+
+          <button type="button" data-weapon="scissors" class="off-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-sky-500 text-sky-600 dark:text-sky-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M24.5 34 16 13.5a4.3 4.3 0 0 1 8-3.2L32 29.5" />
+              <path d="M32 29.5 40 10.3a4.3 4.3 0 0 1 8 3.2L39.5 34" />
+              <path d="M16 34.5V41c0 7.7 6.3 14 14 14h4c7.7 0 14-6.3 14-14v-6.5a4.5 4.5 0 0 0-9 0" fill="currentColor" fill-opacity="0.1" />
+              <rect x="17.5" y="33" width="22" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">กรรไกร</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE C: SIMULTANEOUS ROUND REVEAL -->
+      <div id="off-stage-reveal" class="hidden liquid-glass rounded-3xl p-5 sm:p-7 text-center space-y-5 animate-reveal">
+        <div>
+          <span id="off-reveal-badge" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-600 text-white">
+            ผลการตัดสินรอบนี้
+          </span>
+          <h3 id="off-reveal-headline" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2.5">
+            ผู้ชนะรอบนี้
+          </h3>
+        </div>
+
+        <div id="off-reveal-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <button id="btn-off-next-round" class="w-full max-w-sm mx-auto min-h-[56px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold text-base sm:text-lg shadow-md pixel-btn">
+          รอบถัดไป →
+        </button>
+      </div>
+
+      <!-- STAGE D: FINAL MATCH SUMMARY & PODIUM -->
+      <div id="off-stage-summary" class="hidden liquid-glass rounded-3xl p-6 sm:p-8 text-center space-y-5 animate-pop-in">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="currentColor" fill-opacity="0.16" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">จบการแข่งขัน</p>
+          <h3 id="off-winner-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            แชมป์เปี้ยน
+          </h3>
+        </div>
+
+        <div id="off-final-standings" class="space-y-2.5 max-w-md mx-auto text-left"></div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+          <button id="btn-off-rematch" class="min-h-[52px] px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base pixel-btn inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>เล่นอีกครั้ง</span>
+          </button>
+          <button id="btn-off-summary-home" class="min-h-[52px] px-6 rounded-2xl liquid-glass font-bold text-base pixel-btn inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>กลับหน้าหลัก</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: ONLINE ROOM LOBBY & REAL-TIME ARENA (Firebase RTDB)
+         ====================================================================== -->
+    <section id="view-online-room" class="hidden space-y-4 animate-pop-in">
+      <!-- Room Header Bar -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-2 rounded-2xl bg-indigo-600 text-white text-center">
+              <div class="text-[10px] uppercase tracking-wider opacity-85 font-semibold">รหัสห้อง</div>
+              <div id="online-room-code-display" class="text-xl sm:text-2xl font-extrabold tracking-[0.2em] selectable-text">000000</div>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  <span id="online-player-count">1</span>/4 คน
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  • <span id="online-room-rounds-label">5</span> รอบ
+                </span>
+              </div>
+              <p id="online-room-status-text" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 mt-1">
+                รอผู้เล่นเข้าร่วมห้อง...
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button id="btn-share-room" class="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm pixel-btn flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+              </svg>
+              <span>แชร์ลิงก์เชิญ</span>
+            </button>
+            <button id="btn-leave-online-room" class="min-h-[44px] px-4 rounded-2xl liquid-glass text-rose-600 dark:text-rose-400 font-semibold text-xs sm:text-sm pixel-btn">
+              ออกจากห้อง
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Players Grid (Always visible in Lobby & Game) -->
+      <div id="online-players-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></div>
+
+      <!-- ONLINE PHASE 1: LOBBY WAITING ROOM -->
+      <div id="online-phase-lobby" class="liquid-glass rounded-3xl p-5 sm:p-6 text-center space-y-4">
+        <div id="host-lobby-controls" class="hidden space-y-4">
+          <div class="max-w-xs mx-auto">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">จำนวนรอบการแข่งขัน (Host เลือกได้)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-rounds="5" class="online-host-round-btn min-h-[46px] rounded-xl font-bold text-sm pixel-btn bg-indigo-600 text-white">5 รอบ</button>
+              <button type="button" data-rounds="10" class="online-host-round-btn min-h-[46px] rounded-xl font-bold text-sm pixel-btn liquid-glass">10 รอบ</button>
+            </div>
+          </div>
+
+          <button id="btn-host-start-game" disabled class="w-full max-w-md mx-auto min-h-[56px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 disabled:opacity-45 text-white font-bold text-base sm:text-lg shadow-md pixel-btn flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" fill="currentColor" fill-opacity="0.25" />
+            </svg>
+            <span>เริ่มเกม (ต้องมีผู้เล่นอย่างน้อย 2 คน)</span>
+          </button>
+        </div>
+
+        <div id="guest-lobby-waiting" class="hidden py-3 space-y-2">
+          <div class="w-11 h-11 mx-auto rounded-2xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 15" />
+            </svg>
+          </div>
+          <p class="font-bold text-base text-slate-900 dark:text-white">รอหัวหน้าห้อง (Host) กดเริ่มเกม</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">แชร์รหัส 6 หลักให้เพื่อนเข้ามาร่วมเล่นได้สูงสุด 4 คน</p>
+        </div>
+      </div>
+
+      <!-- ONLINE PHASE 2: SIMULTANEOUS SECRET CHOICE -->
+      <div id="online-phase-choosing" class="hidden liquid-glass rounded-3xl p-5 sm:p-7 text-center space-y-5 animate-pop-in">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">
+            รอบที่ <span id="online-current-round">1</span> / <span id="online-total-rounds">5</span>
+          </span>
+          <span id="online-lock-progress" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            เลือกแล้ว 0/2 คน
+          </span>
+        </div>
+
+        <div>
+          <h3 id="online-choose-prompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            เลือกอาวุธของคุณ
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            ตัวเลือกของคุณถูกเข้ารหัสซ่อนไว้ใน Firebase จนกว่าทุกคนในห้องจะส่งคำตอบครบ
+          </p>
+        </div>
+
+        <!-- 3 Giant Custom Vector Weapon Cards -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto">
+          <button type="button" data-weapon="rock" class="online-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-indigo-500 text-indigo-600 dark:text-indigo-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="13" y="18" width="9.5" height="17" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="22.5" y="14" width="9.5" height="20" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="32" y="15.5" width="9.5" height="18.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <rect x="41.5" y="19.5" width="9.5" height="15.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+              <path d="M13 33v7c0 6.6 5.4 12 12 12h14c6.6 0 12-5.4 12-12v-6" fill="currentColor" fill-opacity="0.08" />
+              <rect x="18" y="31" width="23" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">ค้อน</span>
+          </button>
+
+          <button type="button" data-weapon="paper" class="online-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-emerald-500 text-emerald-600 dark:text-emerald-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 34V16a3.8 3.8 0 0 1 7.6 0v15" />
+              <path d="M24.6 31V11.5a3.8 3.8 0 0 1 7.6 0V31" />
+              <path d="M32.2 31V13.5a3.8 3.8 0 0 1 7.6 0V32" />
+              <path d="M39.8 32V19a3.8 3.8 0 0 1 7.6 0v21c0 8.3-6.7 15-15 15h-3.4c-7.2 0-13-5.8-13-13v-7a3.8 3.8 0 0 1 7.6 0v3.5" fill="currentColor" fill-opacity="0.1" />
+              <path d="M24 42c3.5-2.5 9.5-2.5 13 0" opacity="0.55" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">กระดาษ</span>
+          </button>
+
+          <button type="button" data-weapon="scissors" class="online-weapon-btn weapon-card liquid-glass-strong rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-3 min-h-[144px] sm:min-h-[172px] border-2 border-transparent hover:border-sky-500 text-sky-600 dark:text-sky-400">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M24.5 34 16 13.5a4.3 4.3 0 0 1 8-3.2L32 29.5" />
+              <path d="M32 29.5 40 10.3a4.3 4.3 0 0 1 8 3.2L39.5 34" />
+              <path d="M16 34.5V41c0 7.7 6.3 14 14 14h4c7.7 0 14-6.3 14-14v-6.5a4.5 4.5 0 0 0-9 0" fill="currentColor" fill-opacity="0.1" />
+              <rect x="17.5" y="33" width="22" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+            </svg>
+            <span class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white">กรรไกร</span>
+          </button>
+        </div>
+
+        <div id="online-locked-banner" class="hidden rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 p-3.5 text-sm font-semibold flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>ส่งคำตอบเรียบร้อยแล้ว กำลังรอผู้เล่นคนอื่นเลือกให้ครบ...</span>
+        </div>
+      </div>
+
+      <!-- ONLINE PHASE 3: SIMULTANEOUS REVEAL -->
+      <div id="online-phase-revealing" class="hidden liquid-glass rounded-3xl p-5 sm:p-7 text-center space-y-5 animate-reveal">
+        <div>
+          <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+            เปิดผลพร้อมกัน (รอบที่ <span id="online-reveal-round">1</span>)
+          </span>
+          <h3 id="online-reveal-headline" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2.5">
+            ผลการแข่งขันรอบนี้
+          </h3>
+        </div>
+
+        <div id="online-reveal-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div class="pt-1">
+          <button id="btn-online-next-round" class="hidden w-full max-w-sm mx-auto min-h-[54px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold text-base shadow-md pixel-btn">
+            รอบถัดไป →
+          </button>
+          <p id="online-waiting-next-text" class="hidden text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+            รอหัวหน้าห้องกดเริ่มรอบถัดไป...
+          </p>
+        </div>
+      </div>
+
+      <!-- ONLINE PHASE 4: FINAL SUMMARY & STATS SAVED -->
+      <div id="online-phase-finished" class="hidden liquid-glass rounded-3xl p-6 sm:p-8 text-center space-y-5 animate-pop-in">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="currentColor" fill-opacity="0.16" />
+          </svg>
+        </div>
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            บันทึกคะแนนลงฐานข้อมูลเรียบร้อย
+          </span>
+          <h3 id="online-final-headline" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+            สรุปผลการแข่งขัน
+          </h3>
+        </div>
+
+        <div id="online-final-standings" class="space-y-2.5 max-w-md mx-auto text-left"></div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+          <button id="btn-online-rematch" class="hidden min-h-[52px] px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base pixel-btn inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>เล่นอีกครั้งในห้องนี้ (Host)</span>
+          </button>
+          <button id="btn-online-finish-leave" class="min-h-[52px] px-6 rounded-2xl liquid-glass font-bold text-base pixel-btn inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>กลับหน้าหลัก</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="py-3 px-4 text-center text-[11px] text-slate-500 dark:text-slate-400">
+    Rock Paper Scissors Party 4 • Firebase Project: <span class="font-semibold">my-money-6e7b9</span> • Path: <code class="font-mono">/rps_party4/</code>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL 1: CREATE ONLINE ROOM
+       ======================================================================== -->
+  <div id="modal-create-room" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="liquid-glass-strong rounded-3xl w-full max-w-md p-6 space-y-5 animate-pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">สร้างห้องออนไลน์ใหม่</h3>
+        <button id="btn-close-create-modal" class="w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-sm font-bold pixel-btn">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">ชื่อของคุณในห้อง</label>
+        <input id="input-host-display-name" type="text" maxlength="20" placeholder="ใส่ชื่อเล่นของคุณ" class="w-full min-h-[48px] px-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">จำนวนรอบการแข่งขัน</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-rounds="5" class="create-room-round-btn min-h-[50px] rounded-2xl font-bold text-sm pixel-btn bg-indigo-600 text-white">5 รอบ</button>
+          <button type="button" data-rounds="10" class="create-room-round-btn min-h-[50px] rounded-2xl font-bold text-sm pixel-btn liquid-glass">10 รอบ</button>
+        </div>
+      </div>
+
+      <button id="btn-confirm-create-room" class="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold text-base shadow-md pixel-btn">
+        สร้างห้องรับรหัส 6 หลัก
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: USER PROFILE & SIGN OUT
+       ======================================================================== -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="liquid-glass-strong rounded-3xl w-full max-w-sm p-6 space-y-4 animate-pop-in text-center">
+      <div class="flex justify-end">
+        <button id="btn-close-profile-modal" class="w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-sm font-bold pixel-btn">✕</button>
+      </div>
+      <img id="modal-profile-avatar" src="https://placehold.co/96x96/6366f1/ffffff?text=U" alt="Profile" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-indigo-500" onerror="this.src='https://placehold.co/96x96/6366f1/ffffff?text=U'" />
+      <div>
+        <h3 id="modal-profile-name" class="text-lg font-bold text-slate-900 dark:text-white">ผู้เล่น</h3>
+        <p id="modal-profile-uid" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 break-all mt-0.5">UID</p>
+      </div>
+
+      <div class="space-y-2 text-left">
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">แก้ไขชื่อเล่น</label>
+        <div class="flex gap-2">
+          <input id="input-update-profile-name" type="text" maxlength="20" class="flex-1 min-h-[44px] px-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          <button id="btn-save-profile-name" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold pixel-btn">บันทึก</button>
+        </div>
+      </div>
+
+      <button id="btn-sign-out" class="w-full min-h-[48px] rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-sm pixel-btn">
+        ออกจากระบบ (Sign Out)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: FIREBASE SECURITY RULES & ANDROID PWA SETUP GUIDE
+       ======================================================================== -->
+  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="liquid-glass-strong rounded-3xl w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 border-b border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">คู่มือ Firebase Rules &amp; ติดตั้ง PWA บน Android</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">โปรเจกต์: my-money-6e7b9 • แยกข้อมูลภายใต้ /rps_party4/</p>
+        </div>
+        <button id="btn-close-guide-modal" class="w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-sm font-bold pixel-btn">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm text-slate-700 dark:text-slate-200">
+        <!-- Section 1: Android Chrome PWA Installation -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-base text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="20" x="5" y="2" rx="2.5" ry="2.5" />
+              <line x1="12" x2="12.01" y1="18" y2="18" />
+            </svg>
+            <span>1. วิธีติดตั้งลงหน้าจอหลัก Samsung Galaxy A55 (Android)</span>
+          </h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm bg-white/50 dark:bg-slate-900/50 p-3.5 rounded-2xl">
+            <li>เปิดเว็บแอปนี้ผ่านเบราว์เซอร์ <strong>Google Chrome</strong> บนมือถือ Android</li>
+            <li>แตะไอคอน <strong>จุด 3 จุด (⋮)</strong> ที่มุมขวาบนของ Chrome</li>
+            <li>เลือกเมนู <strong>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</strong> หรือ <strong>"ติดตั้งแอป" (Install app)</strong></li>
+            <li>กดยืนยัน <strong>"ติดตั้ง"</strong> ไอคอน <em>RPS Party 4</em> จะปรากฏบนหน้าจอหลักและเปิดแบบเต็มจอได้ทันที</li>
+          </ol>
+        </div>
+
+        <!-- Section 2: Firebase Realtime Database Security Rules -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-base text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>2. Firebase Realtime Database Security Rules</span>
+            </h4>
+            <button id="btn-copy-rules" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold pixel-btn">
+              คัดลอก Rules
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            นำไปวางใน Firebase Console → Realtime Database → Rules เพื่อป้องกันการแอบดูคำตอบก่อนเปิดไพ่ ป้องกันการแก้คะแนนผู้อื่น และไม่กระทบข้อมูลอื่นในโปรเจกต์:
+          </p>
+          <pre id="firebase-rules-code" class="selectable-text text-[11px] font-mono bg-slate-900 text-emerald-300 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">{
+  "rules": {
+    "rps_party4": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "rooms": {
+        "$roomCode": {
+          ".read": "auth != null",
+          "meta": {
+            ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid)"
+          },
+          "state": {
+            ".write": "auth != null && root.child('rps_party4/rooms/' + $roomCode + '/players/' + auth.uid).exists()"
+          },
+          "players": {
+            "$uid": {
+              ".write": "auth != null && (auth.uid === $uid || root.child('rps_party4/rooms/' + $roomCode + '/meta/hostUid').val() === auth.uid)"
+            }
+          },
+          "roundStatus": {
+            "$round": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true"
+              }
+            }
+          },
+          "secretChoices": {
+            "$round": {
+              "$uid": {
+                ".read": "auth != null && (auth.uid === $uid || root.child('rps_party4/rooms/' + $roomCode + '/state/phase').val() === 'revealing' || root.child('rps_party4/rooms/' + $roomCode + '/state/phase').val() === 'finished')",
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && (newData.val() === 'rock' || newData.val() === 'paper' || newData.val() === 'scissors') && root.child('rps_party4/rooms/' + $roomCode + '/state/phase').val() === 'choosing'"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre>
+        </div>
+
+        <!-- Section 3: Optional Static Hosting PWA Files (manifest.json & sw.js) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-base text-sky-600 dark:text-sky-400 flex items-center gap-2">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+              </svg>
+              <span>3. โค้ด Service Worker (sw.js) สำหรับโฮสติ้ง</span>
+            </h4>
+            <button id="btn-copy-sw" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold pixel-btn">
+              คัดลอก sw.js
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            แอปนี้ฝัง Dynamic Manifest และ Service Worker ในตัวแล้ว หากนำขึ้น Firebase Hosting สามารถวางไฟล์ <code class="font-mono">sw.js</code> คู่กันเพื่อแคชออฟไลน์เต็มรูปแบบ:
+          </p>
+          <pre id="sw-code-snippet" class="selectable-text text-[11px] font-mono bg-slate-900 text-sky-300 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">const CACHE_NAME = 'rps-party4-v1';
+const ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => caches.match('./index.html')))
+  );
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (ES MODULE: Firebase v11.6.1 + Offline Game Engine)
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      onAuthStateChanged,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      update,
+      remove,
+      onValue,
+      onDisconnect,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    // ========================================================================
+    // 1. FIREBASE CONFIGURATION (Strictly using user's provided project)
+    // ========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYrY63mwk--NTq6TZ5ZrsuNZtBIO3z62I",
+      authDomain: "my-money-6e7b9.firebaseapp.com",
+      databaseURL: "https://my-money-6e7b9-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "my-money-6e7b9",
+      storageBucket: "my-money-6e7b9.firebasestorage.app",
+      messagingSenderId: "167022981490",
+      appId: "1:167022981490:web:bab1e3a4fc6f8a54f0adeb",
+      measurementId: "G-S1FMX03DKT"
+    };
+
+    // Isolated root namespace so no other app data in my-money-6e7b9 is ever touched
+    const ROOT_NS = "rps_party4";
+
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+    } catch (err) {
+      console.error("Firebase initialization error:", err);
+    }
+
+    // ========================================================================
+    // 2. PWA MANIFEST & SERVICE WORKER INITIALIZATION
+    // ========================================================================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      try {
+        const manifestObj = {
+          name: "Rock Paper Scissors Party 4",
+          short_name: "RPS Party 4",
+          description: "เกมเป่ายิ้งฉุบออนไลน์และออฟไลน์ รองรับสูงสุด 4 คน",
+          start_url: window.location.href,
+          display: "standalone",
+          orientation: "any",
+          background_color: "#0b0f19",
+          theme_color: "#4f46e5",
+          icons: [
+            {
+              src: "https://placehold.co/192x192/4f46e5/ffffff.png?text=RPS4",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any maskable"
+            },
+            {
+              src: "https://placehold.co/512x512/4f46e5/ffffff.png?text=RPS4",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById("dynamic-manifest");
+        if (manifestLink) manifestLink.setAttribute("href", manifestUrl);
+
+        // Register inline Blob Service Worker when supported by origin
+        if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+          const swCode = document.getElementById("sw-code-snippet")?.textContent || "";
+          if (swCode) {
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {
+              // Ignore in sandboxed iframe origins where Blob SW scope is restricted
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("PWA setup note:", e);
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    // ========================================================================
+    // 3. LIGHTWEIGHT WEB AUDIO SYNTH (Zero external audio files)
+    // ========================================================================
+    const soundState = {
+      enabled: true,
+      ctx: null
+    };
+
+    function playTone(freq = 520, duration = 0.08, type = "sine", gainVal = 0.08) {
+      if (!soundState.enabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!soundState.ctx) soundState.ctx = new AudioCtx();
+        if (soundState.ctx.state === "suspended") soundState.ctx.resume();
+
+        const osc = soundState.ctx.createOscillator();
+        const gain = soundState.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, soundState.ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, soundState.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, soundState.ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(soundState.ctx.destination);
+        osc.start();
+        osc.stop(soundState.ctx.currentTime + duration);
+      } catch (_) {
+        // Ignore audio autoplay blocks
+      }
+    }
+
+    const sfx = {
+      tap: () => playTone(560, 0.06, "sine", 0.07),
+      lock: () => {
+        playTone(620, 0.07, "triangle", 0.09);
+        setTimeout(() => playTone(840, 0.09, "triangle", 0.09), 65);
+      },
+      win: () => {
+        playTone(523.25, 0.1, "triangle", 0.1);
+        setTimeout(() => playTone(659.25, 0.1, "triangle", 0.1), 90);
+        setTimeout(() => playTone(783.99, 0.18, "triangle", 0.12), 180);
+      },
+      draw: () => {
+        playTone(440, 0.12, "sine", 0.08);
+        setTimeout(() => playTone(440, 0.14, "sine", 0.08), 130);
+      }
+    };
+
+    // ========================================================================
+    // 4. UI UTILITIES: TOASTS, THEME & NAVIGATION
+    // ========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const colorMap = {
+        info: "bg-slate-900/95 dark:bg-slate-800/95 text-white border-white/15",
+        success: "bg-emerald-600/95 text-white border-emerald-300/30",
+        error: "bg-rose-600/95 text-white border-rose-300/30",
+        warning: "bg-amber-600/95 text-white border-amber-300/30"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold text-center animate-pop-in ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function copyTextSafe(text, successMsg = "คัดลอกเรียบร้อยแล้ว") {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (e) {
+        showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง", "warning");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Theme management (System default + manual cycle without localStorage)
+    let themeMode = "system"; // 'system' | 'light' | 'dark'
+    const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const UI_ICONS = {
+      themeSystem: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>`,
+      themeDark: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+      themeLight: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      soundOn: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>`,
+      soundOff: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`,
+      crown: `<svg class="w-3 h-3 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>`
+    };
+
+    function applyTheme() {
+      const isDark = themeMode === "dark" || (themeMode === "system" && darkMediaQuery.matches);
+      document.documentElement.classList.toggle("dark", isDark);
+      const icon = document.getElementById("icon-theme");
+      if (icon) {
+        icon.innerHTML =
+          themeMode === "system"
+            ? UI_ICONS.themeSystem
+            : themeMode === "dark"
+            ? UI_ICONS.themeDark
+            : UI_ICONS.themeLight;
+      }
+    }
+    darkMediaQuery.addEventListener("change", applyTheme);
+    applyTheme();
+
+    // View Router
+    const views = ["view-home", "view-offline-setup", "view-offline-game", "view-online-room"];
+    function showView(viewId) {
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ========================================================================
+    // 5. CORE GAME RULES ENGINE & CUSTOM SVG WEAPON GRAPHICS (2–4 PLAYERS)
+    // ========================================================================
+    const WEAPONS = {
+      rock: { label: "ค้อน", colorClass: "text-indigo-600 dark:text-indigo-400" },
+      paper: { label: "กระดาษ", colorClass: "text-emerald-600 dark:text-emerald-400" },
+      scissors: { label: "กรรไกร", colorClass: "text-sky-600 dark:text-sky-400" }
+    };
+
+    function getWeaponSvg(weapon, sizeClass = "w-12 h-12") {
+      if (weapon === "rock") {
+        return `<svg class="${sizeClass} text-indigo-600 dark:text-indigo-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="13" y="18" width="9.5" height="17" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+          <rect x="22.5" y="14" width="9.5" height="20" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+          <rect x="32" y="15.5" width="9.5" height="18.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+          <rect x="41.5" y="19.5" width="9.5" height="15.5" rx="4.75" fill="currentColor" fill-opacity="0.1" />
+          <path d="M13 33v7c0 6.6 5.4 12 12 12h14c6.6 0 12-5.4 12-12v-6" fill="currentColor" fill-opacity="0.08" />
+          <rect x="18" y="31" width="23" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+        </svg>`;
+      }
+      if (weapon === "paper") {
+        return `<svg class="${sizeClass} text-emerald-600 dark:text-emerald-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 34V16a3.8 3.8 0 0 1 7.6 0v15" />
+          <path d="M24.6 31V11.5a3.8 3.8 0 0 1 7.6 0V31" />
+          <path d="M32.2 31V13.5a3.8 3.8 0 0 1 7.6 0V32" />
+          <path d="M39.8 32V19a3.8 3.8 0 0 1 7.6 0v21c0 8.3-6.7 15-15 15h-3.4c-7.2 0-13-5.8-13-13v-7a3.8 3.8 0 0 1 7.6 0v3.5" fill="currentColor" fill-opacity="0.1" />
+          <path d="M24 42c3.5-2.5 9.5-2.5 13 0" opacity="0.55" />
+        </svg>`;
+      }
+      if (weapon === "scissors") {
+        return `<svg class="${sizeClass} text-sky-600 dark:text-sky-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M24.5 34 16 13.5a4.3 4.3 0 0 1 8-3.2L32 29.5" />
+          <path d="M32 29.5 40 10.3a4.3 4.3 0 0 1 8 3.2L39.5 34" />
+          <path d="M16 34.5V41c0 7.7 6.3 14 14 14h4c7.7 0 14-6.3 14-14v-6.5a4.5 4.5 0 0 0-9 0" fill="currentColor" fill-opacity="0.1" />
+          <rect x="17.5" y="33" width="22" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" />
+        </svg>`;
+      }
+      return `<svg class="${sizeClass} text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>`;
+    }
+
+    /**
+     * Evaluates a 2–4 player Rock-Paper-Scissors round.
+     * @param {Array<{id: string, name: string, choice: 'rock'|'paper'|'scissors'}>} entries
+     * @returns {{ isDraw: boolean, winningWeapon: string|null, winnerIds: string[], summaryText: string }}
+     */
+    function evaluateMultiplayerRPS(entries) {
+      const validEntries = entries.filter((e) => e.choice && WEAPONS[e.choice]);
+      const distinct = new Set(validEntries.map((e) => e.choice));
+
+      if (distinct.size <= 1) {
+        const single = validEntries[0]?.choice;
+        return {
+          isDraw: true,
+          winningWeapon: null,
+          winnerIds: [],
+          summaryText: single
+            ? `เสมอ! ทุกคนออก${WEAPONS[single].label}เหมือนกันหมด`
+            : "เสมอ! ไม่มีผู้ชนะในรอบนี้"
+        };
+      }
+
+      if (distinct.size === 3) {
+        return {
+          isDraw: true,
+          winningWeapon: null,
+          winnerIds: [],
+          summaryText: "เสมอ 3 ทาง! มีครบทั้งค้อน กระดาษ และกรรไกร"
+        };
+      }
+
+      // Exactly 2 distinct weapons
+      let winningWeapon = null;
+      if (distinct.has("rock") && distinct.has("scissors")) winningWeapon = "rock";
+      else if (distinct.has("scissors") && distinct.has("paper")) winningWeapon = "scissors";
+      else if (distinct.has("paper") && distinct.has("rock")) winningWeapon = "paper";
+
+      const winners = validEntries.filter((e) => e.choice === winningWeapon);
+      const winnerNames = winners.map((w) => w.name).join(", ");
+
+      return {
+        isDraw: false,
+        winningWeapon,
+        winnerIds: winners.map((w) => w.id),
+        summaryText: `${WEAPONS[winningWeapon].label}ชนะ! ผู้ได้แต้ม: ${winnerNames}`
+      };
+    }
+
+    // ========================================================================
+    // 6. OFFLINE PASS & PLAY ENGINE (2–4 Players on 1 Device)
+    // ========================================================================
+    const offlineState = {
+      playerCount: 2,
+      totalRounds: 5,
+      currentRound: 1,
+      turnIndex: 0,
+      players: [], // { id, name, score, currentChoice }
+    };
+
+    function renderOfflineNameInputs() {
+      const container = document.getElementById("offline-player-names-list");
+      if (!container) return;
+      const existingValues = Array.from(container.querySelectorAll("input")).map((i) => i.value.trim());
+      container.innerHTML = "";
+
+      for (let i = 0; i < offlineState.playerCount; i++) {
+        const defaultName = existingValues[i] || `ผู้เล่น ${i + 1}`;
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex items-center gap-2";
+        wrapper.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+          <input type="text" maxlength="16" value="${defaultName}" placeholder="ชื่อผู้เล่น ${i + 1}" class="flex-1 min-h-[46px] px-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        `;
+        container.appendChild(wrapper);
+      }
+    }
+
+    function startOfflineMatch() {
+      const inputs = document.querySelectorAll("#offline-player-names-list input");
+      offlineState.players = Array.from(inputs).map((inp, idx) => ({
+        id: `p_${idx + 1}`,
+        name: inp.value.trim() || `ผู้เล่น ${idx + 1}`,
+        score: 0,
+        currentChoice: null
+      }));
+      offlineState.currentRound = 1;
+      offlineState.turnIndex = 0;
+
+      showView("view-offline-game");
+      renderOfflineScoreboard();
+      showOfflineCurtain();
+    }
+
+    function renderOfflineScoreboard() {
+      const board = document.getElementById("off-scoreboard");
+      document.getElementById("off-current-round").textContent = offlineState.currentRound;
+      document.getElementById("off-total-rounds").textContent = offlineState.totalRounds;
+
+      board.innerHTML = offlineState.players
+        .map((p, idx) => {
+          const isTurn = idx === offlineState.turnIndex && !document.getElementById("off-stage-reveal").classList.contains("hidden") === false;
+          const locked = Boolean(p.currentChoice);
+          return `
+            <div class="rounded-2xl p-2.5 bg-white/60 dark:bg-slate-900/60 border ${locked ? "border-emerald-500/50" : "border-white/40 dark:border-white/10"} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate text-slate-900 dark:text-white">${p.name}</div>
+                <div class="text-[10px] ${locked ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-slate-500 dark:text-slate-400"}">
+                  ${locked ? "เลือกแล้ว ✓" : "รอเลือก..."}
+                </div>
+              </div>
+              <div class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">${p.score}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function showOfflineCurtain() {
+      const player = offlineState.players[offlineState.turnIndex];
+      document.getElementById("off-turn-player-name").textContent = player.name;
+      document.getElementById("off-btn-player-name").textContent = player.name;
+
+      document.getElementById("off-stage-curtain").classList.remove("hidden");
+      document.getElementById("off-stage-pick").classList.add("hidden");
+      document.getElementById("off-stage-reveal").classList.add("hidden");
+      document.getElementById("off-stage-summary").classList.add("hidden");
+      renderOfflineScoreboard();
+    }
+
+    function showOfflinePicker() {
+      const player = offlineState.players[offlineState.turnIndex];
+      document.getElementById("off-picker-name").textContent = player.name;
+
+      document.getElementById("off-stage-curtain").classList.add("hidden");
+      document.getElementById("off-stage-pick").classList.remove("hidden");
+    }
+
+    function handleOfflinePick(weapon) {
+      sfx.lock();
+      const player = offlineState.players[offlineState.turnIndex];
+      player.currentChoice = weapon;
+
+      if (offlineState.turnIndex + 1 < offlineState.players.length) {
+        offlineState.turnIndex += 1;
+        showOfflineCurtain();
+      } else {
+        revealOfflineRound();
+      }
+    }
+
+    function revealOfflineRound() {
+      const entries = offlineState.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        choice: p.currentChoice
+      }));
+
+      const result = evaluateMultiplayerRPS(entries);
+      if (!result.isDraw) {
+        sfx.win();
+        offlineState.players.forEach((p) => {
+          if (result.winnerIds.includes(p.id)) p.score += 1;
+        });
+      } else {
+        sfx.draw();
+      }
+
+      renderOfflineScoreboard();
+
+      document.getElementById("off-stage-curtain").classList.add("hidden");
+      document.getElementById("off-stage-pick").classList.add("hidden");
+      document.getElementById("off-stage-reveal").classList.remove("hidden");
+
+      document.getElementById("off-reveal-badge").textContent = result.isDraw ? "ผลเสมอ!" : "มีผู้ชนะ!";
+      document.getElementById("off-reveal-headline").textContent = result.summaryText;
+
+      const cardsContainer = document.getElementById("off-reveal-cards");
+      cardsContainer.innerHTML = offlineState.players
+        .map((p) => {
+          const isWinner = result.winnerIds.includes(p.id);
+          const w = WEAPONS[p.currentChoice];
+          return `
+            <div class="rounded-2xl p-4 ${isWinner ? "bg-emerald-500/20 border-2 border-emerald-500" : "bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-white/10"} flex flex-col items-center gap-1.5">
+              <span class="text-xs font-bold truncate max-w-full text-slate-800 dark:text-slate-100">${p.name}</span>
+              <div class="my-1">${getWeaponSvg(p.currentChoice, "w-12 h-12")}</div>
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${w.label}</span>
+              <span class="text-[11px] font-bold ${isWinner ? "text-emerald-600 dark:text-emerald-300" : "text-slate-400"}">
+                ${isWinner ? "+1 คะแนน" : "0 คะแนน"}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+
+      const nextBtn = document.getElementById("btn-off-next-round");
+      nextBtn.textContent =
+        offlineState.currentRound >= offlineState.totalRounds
+          ? "ดูสรุปผลผู้ชนะ"
+          : `เริ่มรอบที่ ${offlineState.currentRound + 1} →`;
+    }
+
+    function advanceOfflineRound() {
+      if (offlineState.currentRound >= offlineState.totalRounds) {
+        showOfflineSummary();
+        return;
+      }
+      offlineState.currentRound += 1;
+      offlineState.turnIndex = 0;
+      offlineState.players.forEach((p) => (p.currentChoice = null));
+      showOfflineCurtain();
+    }
+
+    function showOfflineSummary() {
+      document.getElementById("off-stage-reveal").classList.add("hidden");
+      document.getElementById("off-stage-summary").classList.remove("hidden");
+
+      const sorted = [...offlineState.players].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      const champions = sorted.filter((p) => p.score === topScore);
+
+      document.getElementById("off-winner-title").textContent =
+        topScore === 0
+          ? "เสมอกันทั้งหมด 0 คะแนน!"
+          : champions.length > 1
+          ? `แชมป์ร่วม: ${champions.map((c) => c.name).join(" & ")}`
+          : `ผู้ชนะคือ ${champions[0].name}!`;
+
+      const standings = document.getElementById("off-final-standings");
+      standings.innerHTML = sorted
+        .map((p, idx) => {
+          const isChamp = p.score === topScore && topScore > 0;
+          return `
+            <div class="rounded-2xl p-3.5 flex items-center justify-between ${isChamp ? "bg-amber-500/20 border border-amber-400" : "bg-white/60 dark:bg-slate-900/60"}">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full font-extrabold text-sm flex items-center justify-center ${isChamp ? "bg-amber-500 text-white" : "bg-slate-200 dark:bg-slate-800"}">
+                  ${idx + 1}
+                </span>
+                <span class="font-bold text-slate-900 dark:text-white">${p.name}</span>
+              </div>
+              <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${p.score} แต้ม</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ========================================================================
+    // 7. ONLINE MULTIPLAYER ENGINE (Firebase Auth + Realtime Database)
+    // ========================================================================
+    const onlineState = {
+      user: null,
+      stats: { wins: 0, gamesPlayed: 0, totalScore: 0 },
+      roomCode: null,
+      roomData: null,
+      roomUnsubscribe: null,
+      connectedUnsubscribe: null,
+      myChoiceForCurrentRound: null,
+      revealedChoices: {}, // { uid: 'rock'|'paper'|'scissors' }
+      autoNextTimer: null,
+      recordedMatchKey: null
+    };
+
+    function getDefaultAvatar(name) {
+      const initial = encodeURIComponent((name || "P").charAt(0).toUpperCase());
+      return `https://placehold.co/96x96/4f46e5/ffffff?text=${initial}`;
+    }
+
+    function getUserDisplayName(user) {
+      if (!user) return "ผู้เล่น";
+      return user.displayName || `Guest_${user.uid.slice(0, 4).toUpperCase()}`;
+    }
+
+    // Monitor Network Connection State (.info/connected)
+    function setupConnectionMonitor() {
+      if (!db) return;
+      const connectedRef = ref(db, ".info/connected");
+      onValue(connectedRef, (snap) => {
+        const isConnected = snap.val() === true;
+        const badge = document.getElementById("network-badge");
+        const text = document.getElementById("network-badge-text");
+        if (!badge || !text) return;
+
+        if (isConnected) {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+          text.textContent = "ออนไลน์";
+          // Re-assert player presence if currently in a room
+          if (onlineState.roomCode && onlineState.user) {
+            const pRef = ref(db, `${ROOT_NS}/rooms/${onlineState.roomCode}/players/${onlineState.user.uid}/online`);
+            set(pRef, true).catch(() => {});
+            onDisconnect(pRef).set(false).catch(() => {});
+          }
+        } else {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300";
+          text.textContent = "ออฟไลน์";
+        }
+      });
+    }
+
+    // Firebase Auth Listener
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        onlineState.user = user;
+        updateAuthUI(user);
+
+        if (user) {
+          await loadUserStats(user.uid);
+          // Check if URL has ?room=XXXXXX invite code
+          const params = new URLSearchParams(window.location.search);
+          const inviteRoom = params.get("room");
+          if (inviteRoom && /^\d{6}$/.test(inviteRoom) && !onlineState.roomCode) {
+            document.getElementById("input-join-code").value = inviteRoom;
+            await joinOnlineRoom(inviteRoom);
+          }
+        }
+      });
+    }
+
+    function updateAuthUI(user) {
+      const authBox = document.getElementById("online-auth-box");
+      const roomActions = document.getElementById("online-room-actions");
+      const profileBtn = document.getElementById("btn-user-profile");
+
+      if (user) {
+        const name = getUserDisplayName(user);
+        const avatar = user.photoURL || getDefaultAvatar(name);
+
+        authBox.classList.add("hidden");
+        roomActions.classList.remove("hidden");
+        profileBtn.classList.remove("hidden");
+
+        document.getElementById("header-user-name").textContent = name;
+        document.getElementById("header-user-avatar").src = avatar;
+        document.getElementById("home-signed-in-name").textContent = name;
+        document.getElementById("home-auth-provider-badge").textContent = user.isAnonymous ? "Guest" : "Google";
+        document.getElementById("input-host-display-name").value = name;
+      } else {
+        authBox.classList.remove("hidden");
+        roomActions.classList.add("hidden");
+        profileBtn.classList.add("hidden");
+      }
+    }
+
+    async function loadUserStats(uid) {
+      if (!db || !uid) return;
+      try {
+        const statsSnap = await get(ref(db, `${ROOT_NS}/users/${uid}/stats`));
+        if (statsSnap.exists()) {
+          onlineState.stats = { wins: 0, gamesPlayed: 0, totalScore: 0, ...statsSnap.val() };
+        } else {
+          onlineState.stats = { wins: 0, gamesPlayed: 0, totalScore: 0 };
+        }
+        document.getElementById("stat-wins").textContent = onlineState.stats.wins;
+        document.getElementById("stat-games").textContent = onlineState.stats.gamesPlayed;
+      } catch (err) {
+        console.warn("Unable to read user stats:", err);
+      }
+    }
+
+    async function signInWithGoogle() {
+      if (!auth) return showToast("ไม่พบระบบ Firebase Auth", "error");
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(auth, provider);
+        showToast("เข้าสู่ระบบด้วย Google สำเร็จ!", "success");
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        if (err.code === "auth/popup-blocked" || err.code === "auth/unauthorized-domain") {
+          showToast("โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Auth หรือ Popup ถูกบล็อก กรุณาลองเล่นแบบ Guest", "warning");
+        } else {
+          showToast(`เข้าสู่ระบบไม่สำเร็จ: ${err.message}`, "error");
+        }
+      }
+    }
+
+    async function signInAsGuest() {
+      if (!auth) return showToast("ไม่พบระบบ Firebase Auth", "error");
+      try {
+        await signInAnonymously(auth);
+        showToast("เข้าสู่ระบบแบบ Guest สำเร็จ!", "success");
+      } catch (err) {
+        console.error("Anonymous sign-in error:", err);
+        showToast(`เข้าสู่ระบบไม่สำเร็จ: ${err.message}`, "error");
+      }
+    }
+
+    // Generate unique 6-digit room code
+    async function generateUniqueRoomCode() {
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const snap = await get(ref(db, `${ROOT_NS}/rooms/${code}/meta`));
+        if (!snap.exists()) return code;
+      }
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    // Create Online Room
+    async function createOnlineRoom(totalRounds = 5, customName = "") {
+      if (!onlineState.user || !db) return showToast("กรุณาเข้าสู่ระบบก่อนสร้างห้อง", "warning");
+
+      try {
+        const uid = onlineState.user.uid;
+        const displayName = customName.trim() || getUserDisplayName(onlineState.user);
+        if (customName.trim() && customName.trim() !== onlineState.user.displayName) {
+          await updateProfile(onlineState.user, { displayName: customName.trim() }).catch(() => {});
+          updateAuthUI(onlineState.user);
+        }
+
+        const roomCode = await generateUniqueRoomCode();
+        const roomRef = ref(db, `${ROOT_NS}/rooms/${roomCode}`);
+
+        const initialRoomPayload = {
+          meta: {
+            roomCode,
+            hostUid: uid,
+            totalRounds,
+            createdAt: serverTimestamp()
+          },
+          state: {
+            phase: "lobby", // 'lobby' | 'choosing' | 'revealing' | 'finished'
+            currentRound: 1,
+            scoredRound: 0,
+            lastResultText: ""
+          },
+          players: {
+            [uid]: {
+              uid,
+              name: displayName,
+              photoURL: onlineState.user.photoURL || getDefaultAvatar(displayName),
+              isHost: true,
+              online: true,
+              score: 0,
+              joinedAt: Date.now()
+            }
+          }
+        };
+
+        await set(roomRef, initialRoomPayload);
+        document.getElementById("modal-create-room").classList.add("hidden");
+        subscribeToOnlineRoom(roomCode);
+        showToast(`สร้างห้อง ${roomCode} เรียบร้อย!`, "success");
+      } catch (err) {
+        console.error("Create room error:", err);
+        showToast(`สร้างห้องไม่สำเร็จ: ${err.message}`, "error");
+      }
+    }
+
+    // Join Online Room
+    async function joinOnlineRoom(roomCode) {
+      if (!onlineState.user || !db) return showToast("กรุณาเข้าสู่ระบบก่อนเข้าห้อง", "warning");
+      if (!/^\d{6}$/.test(roomCode)) return showToast("กรุณากรอกรหัสห้องตัวเลข 6 หลัก", "warning");
+
+      try {
+        const uid = onlineState.user.uid;
+        const roomSnap = await get(ref(db, `${ROOT_NS}/rooms/${roomCode}`));
+        if (!roomSnap.exists()) {
+          return showToast("ไม่พบห้องหมายเลขนี้ กรุณาตรวจสอบรหัสอีกครั้ง", "error");
+        }
+
+        const roomVal = roomSnap.val();
+        const players = roomVal.players || {};
+        const playerIds = Object.keys(players);
+        const alreadyInRoom = Boolean(players[uid]);
+
+        if (!alreadyInRoom && playerIds.length >= 4) {
+          return showToast("ห้องนี้เต็มแล้ว (สูงสุด 4 คน)", "warning");
+        }
+
+        if (!alreadyInRoom && roomVal.state?.phase !== "lobby") {
+          return showToast("ห้องนี้เริ่มเกมไปแล้ว ไม่สามารถเข้าร่วมกลางคันได้", "warning");
+        }
+
+        const displayName = getUserDisplayName(onlineState.user);
+        const playerRef = ref(db, `${ROOT_NS}/rooms/${roomCode}/players/${uid}`);
+
+        if (alreadyInRoom) {
+          await update(playerRef, {
+            online: true,
+            name: displayName
+          });
+        } else {
+          await set(playerRef, {
+            uid,
+            name: displayName,
+            photoURL: onlineState.user.photoURL || getDefaultAvatar(displayName),
+            isHost: roomVal.meta?.hostUid === uid,
+            online: true,
+            score: 0,
+            joinedAt: Date.now()
+          });
+        }
+
+        subscribeToOnlineRoom(roomCode);
+        showToast(`เข้าร่วมห้อง ${roomCode} สำเร็จ!`, "success");
+      } catch (err) {
+        console.error("Join room error:", err);
+        showToast(`เข้าห้องไม่สำเร็จ: ${err.message}`, "error");
+      }
+    }
+
+    // Subscribe to Real-time Room Updates
+    function subscribeToOnlineRoom(roomCode) {
+      cleanupOnlineRoomListener();
+      onlineState.roomCode = roomCode;
+      onlineState.myChoiceForCurrentRound = null;
+      onlineState.revealedChoices = {};
+      onlineState.recordedMatchKey = null;
+
+      // Update URL parameter cleanly without page reload
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", roomCode);
+      window.history.replaceState({}, "", url.toString());
+
+      // Setup presence onDisconnect
+      const uid = onlineState.user.uid;
+      const onlineStatusRef = ref(db, `${ROOT_NS}/rooms/${roomCode}/players/${uid}/online`);
+      set(onlineStatusRef, true).catch(() => {});
+      onDisconnect(onlineStatusRef).set(false).catch(() => {});
+
+      showView("view-online-room");
+      document.getElementById("online-room-code-display").textContent = roomCode;
+
+      const roomRef = ref(db, `${ROOT_NS}/rooms/${roomCode}`);
+      onlineState.roomUnsubscribe = onValue(
+        roomRef,
+        async (snapshot) => {
+          if (!snapshot.exists()) {
+            showToast("ห้องถูกปิดหรือไม่มีอยู่แล้ว", "warning");
+            leaveOnlineRoom(false);
+            return;
+          }
+
+          const data = snapshot.val();
+          onlineState.roomData = data;
+
+          // If current player was kicked by Host
+          if (!data.players || !data.players[uid]) {
+            showToast("คุณถูกนำออกจากห้อง", "warning");
+            leaveOnlineRoom(false);
+            return;
+          }
+
+          await renderOnlineRoomState(data);
+        },
+        (error) => {
+          console.error("Room listener error:", error);
+          showToast("เกิดข้อผิดพลาดในการเชื่อมต่อห้อง", "error");
+        }
+      );
+    }
+
+    function cleanupOnlineRoomListener() {
+      if (onlineState.roomUnsubscribe) {
+        onlineState.roomUnsubscribe();
+        onlineState.roomUnsubscribe = null;
+      }
+      if (onlineState.autoNextTimer) {
+        clearTimeout(onlineState.autoNextTimer);
+        onlineState.autoNextTimer = null;
+      }
+    }
+
+    async function leaveOnlineRoom(updateDb = true) {
+      const code = onlineState.roomCode;
+      const uid = onlineState.user?.uid;
+      const data = onlineState.roomData;
+
+      cleanupOnlineRoomListener();
+      onlineState.roomCode = null;
+      onlineState.roomData = null;
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete("room");
+      window.history.replaceState({}, "", url.toString());
+
+      if (updateDb && code && uid && db) {
+        try {
+          const players = data?.players || {};
+          const remainingUids = Object.keys(players).filter((id) => id !== uid);
+
+          if (remainingUids.length === 0) {
+            // Last player leaving deletes the room cleanly
+            await remove(ref(db, `${ROOT_NS}/rooms/${code}`));
+          } else {
+            await remove(ref(db, `${ROOT_NS}/rooms/${code}/players/${uid}`));
+            // Migrate Host if Host left
+            if (data?.meta?.hostUid === uid) {
+              const newHostUid = remainingUids[0];
+              await update(ref(db, `${ROOT_NS}/rooms/${code}/meta`), { hostUid: newHostUid });
+              await update(ref(db, `${ROOT_NS}/rooms/${code}/players/${newHostUid}`), { isHost: true });
+            }
+          }
+        } catch (err) {
+          console.warn("Leave room cleanup note:", err);
+        }
+      }
+
+      showView("view-home");
+    }
+
+    // Render Online Room UI & Coordinate Round Resolution
+    async function renderOnlineRoomState(data) {
+      const uid = onlineState.user.uid;
+      const meta = data.meta || {};
+      const state = data.state || { phase: "lobby", currentRound: 1, scoredRound: 0 };
+      const playersMap = data.players || {};
+      const playersList = Object.values(playersMap).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const isHost = meta.hostUid === uid;
+      const currentRound = state.currentRound || 1;
+      const totalRounds = meta.totalRounds || 5;
+      const roundStatus = (data.roundStatus && data.roundStatus[currentRound]) || {};
+
+      document.getElementById("online-player-count").textContent = playersList.length;
+      document.getElementById("online-room-rounds-label").textContent = totalRounds;
+
+      // Render 4 Player Slots
+      const grid = document.getElementById("online-players-grid");
+      const slotsHtml = [];
+      for (let i = 0; i < 4; i++) {
+        const p = playersList[i];
+        if (p) {
+          const isLocked = Boolean(roundStatus[p.uid]);
+          const isPlayerHost = p.uid === meta.hostUid;
+          slotsHtml.push(`
+            <div class="liquid-glass rounded-2xl p-3 flex flex-col justify-between gap-2 border ${isLocked && state.phase === "choosing" ? "border-emerald-500/60" : "border-transparent"}">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="relative shrink-0">
+                    <img src="${p.photoURL || getDefaultAvatar(p.name)}" alt="${p.name}" class="w-8 h-8 rounded-full object-cover" onerror="this.src='${getDefaultAvatar(p.name)}'" />
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${p.online ? "bg-emerald-500" : "bg-slate-400"}"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate text-slate-900 dark:text-white">
+                      ${p.name} ${p.uid === uid ? "(คุณ)" : ""}
+                    </div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                      ${isPlayerHost ? `<span class="text-amber-600 dark:text-amber-300 font-semibold inline-flex items-center gap-0.5">${UI_ICONS.crown} Host</span>` : "ผู้เล่น"}
+                      ${!p.online ? '<span class="text-rose-500">• หลุด</span>' : ""}
+                    </div>
+                  </div>
+                </div>
+                <div class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">${p.score || 0}</div>
+              </div>
+
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="${isLocked ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-slate-500 dark:text-slate-400"}">
+                  ${
+                    state.phase === "lobby"
+                      ? p.online ? "พร้อมเล่น" : "ออฟไลน์"
+                      : state.phase === "choosing"
+                      ? isLocked ? "เลือกแล้ว ✓" : "กำลังเลือก..."
+                      : `รวม ${p.score || 0} แต้ม`
+                  }
+                </span>
+                ${
+                  isHost && p.uid !== uid && !p.online
+                    ? `<button type="button" data-kick-uid="${p.uid}" class="kick-offline-btn text-rose-500 font-bold underline">เตะออก</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `);
+        } else {
+          slotsHtml.push(`
+            <div class="rounded-2xl p-3 border border-dashed border-slate-300/70 dark:border-slate-700/70 flex flex-col items-center justify-center text-center min-h-[84px] text-slate-400 dark:text-slate-500">
+              <span class="text-xs font-semibold">ช่องว่างที่ ${i + 1}</span>
+              <span class="text-[10px]">รอเพื่อนเข้าร่วม</span>
+            </div>
+          `);
+        }
+      }
+      grid.innerHTML = slotsHtml.join("");
+
+      // Bind Kick Offline Player buttons
+      grid.querySelectorAll(".kick-offline-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetUid = btn.getAttribute("data-kick-uid");
+          if (targetUid && onlineState.roomCode) {
+            await remove(ref(db, `${ROOT_NS}/rooms/${onlineState.roomCode}/players/${targetUid}`));
+            showToast("นำผู้เล่นที่ออฟไลน์ออกจากห้องแล้ว", "info");
+          }
+        });
+      });
+
+      // Toggle Phase Panels
+      const phases = ["online-phase-lobby", "online-phase-choosing", "online-phase-revealing", "online-phase-finished"];
+      phases.forEach((id) => document.getElementById(id).classList.add("hidden"));
+
+      // ---------------- PHASE: LOBBY ----------------
+      if (state.phase === "lobby") {
+        document.getElementById("online-phase-lobby").classList.remove("hidden");
+        document.getElementById("online-room-status-text").textContent =
+          playersList.length < 2
+            ? "ต้องการผู้เล่นอย่างน้อย 2 คนเพื่อเริ่มเกม"
+            : `พร้อมเริ่มเกมแล้ว (${playersList.length}/4 คน)`;
+
+        if (isHost) {
+          document.getElementById("host-lobby-controls").classList.remove("hidden");
+          document.getElementById("guest-lobby-waiting").classList.add("hidden");
+
+          document.querySelectorAll(".online-host-round-btn").forEach((btn) => {
+            const r = Number(btn.getAttribute("data-rounds"));
+            btn.className =
+              r === totalRounds
+                ? "online-host-round-btn min-h-[46px] rounded-xl font-bold text-sm pixel-btn bg-indigo-600 text-white"
+                : "online-host-round-btn min-h-[46px] rounded-xl font-bold text-sm pixel-btn liquid-glass";
+          });
+
+          const startBtn = document.getElementById("btn-host-start-game");
+          startBtn.disabled = playersList.length < 2;
+        } else {
+          document.getElementById("host-lobby-controls").classList.add("hidden");
+          document.getElementById("guest-lobby-waiting").classList.remove("hidden");
+        }
+      }
+
+      // ---------------- PHASE: CHOOSING ----------------
+      else if (state.phase === "choosing") {
+        document.getElementById("online-phase-choosing").classList.remove("hidden");
+        document.getElementById("online-current-round").textContent = currentRound;
+        document.getElementById("online-total-rounds").textContent = totalRounds;
+
+        const lockedCount = playersList.filter((p) => Boolean(roundStatus[p.uid])).length;
+        document.getElementById("online-lock-progress").textContent = `เลือกแล้ว ${lockedCount}/${playersList.length} คน`;
+        document.getElementById("online-room-status-text").textContent = `รอบที่ ${currentRound}/${totalRounds} • ทุกคนเลือกพร้อมกัน`;
+
+        const iHaveLocked = Boolean(roundStatus[uid]);
+        // Fetch my own choice if I refreshed mid-round
+        if (iHaveLocked && !onlineState.myChoiceForCurrentRound) {
+          try {
+            const mySecretSnap = await get(ref(db, `${ROOT_NS}/rooms/${onlineState.roomCode}/secretChoices/${currentRound}/${uid}`));
+            if (mySecretSnap.exists()) {
+              onlineState.myChoiceForCurrentRound = mySecretSnap.val();
+            }
+          } catch (_) {}
+        }
+
+        document.getElementById("online-locked-banner").classList.toggle("hidden", !iHaveLocked);
+        document.querySelectorAll(".online-weapon-btn").forEach((btn) => {
+          const w = btn.getAttribute("data-weapon");
+          btn.disabled = iHaveLocked;
+          if (iHaveLocked && onlineState.myChoiceForCurrentRound === w) {
+            btn.classList.add("border-indigo-600", "bg-indigo-500/15");
+          } else {
+            btn.classList.remove("border-indigo-600", "bg-indigo-500/15");
+          }
+          btn.style.opacity = iHaveLocked && onlineState.myChoiceForCurrentRound !== w ? "0.45" : "1";
+        });
+
+        // Check if ALL players in room have submitted their choice!
+        if (playersList.length >= 2 && lockedCount === playersList.length) {
+          await tryResolveOnlineRound(onlineState.roomCode, currentRound, playersList);
+        }
+      }
+
+      // ---------------- PHASE: REVEALING ----------------
+      else if (state.phase === "revealing") {
+        document.getElementById("online-phase-revealing").classList.remove("hidden");
+        document.getElementById("online-reveal-round").textContent = currentRound;
+        document.getElementById("online-room-status-text").textContent = `เปิดผลรอบที่ ${currentRound}/${totalRounds}`;
+
+        // Now that phase is 'revealing', Security Rules allow reading secretChoices/{currentRound}
+        let choicesMap = {};
+        try {
+          const choicesSnap = await get(ref(db, `${ROOT_NS}/rooms/${onlineState.roomCode}/secretChoices/${currentRound}`));
+          if (choicesSnap.exists()) {
+            choicesMap = choicesSnap.val();
+          }
+        } catch (err) {
+          console.error("Failed to fetch revealed choices:", err);
+        }
+
+        const entries = playersList.map((p) => ({
+          id: p.uid,
+          name: p.name,
+          choice: choicesMap[p.uid]
+        }));
+        const result = evaluateMultiplayerRPS(entries);
+
+        document.getElementById("online-reveal-headline").textContent = state.lastResultText || result.summaryText;
+
+        const revealCards = document.getElementById("online-reveal-cards");
+        revealCards.innerHTML = playersList
+          .map((p) => {
+            const c = choicesMap[p.uid];
+            const w = WEAPONS[c] || { label: "ไม่ระบุ" };
+            const isWinner = result.winnerIds.includes(p.uid);
+            return `
+              <div class="rounded-2xl p-4 ${isWinner ? "bg-emerald-500/20 border-2 border-emerald-500" : "bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-white/10"} flex flex-col items-center gap-1.5">
+                <span class="text-xs font-bold truncate max-w-full text-slate-900 dark:text-white">${p.name}</span>
+                <div class="my-1">${getWeaponSvg(c, "w-12 h-12")}</div>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${w.label}</span>
+                <span class="text-[11px] font-bold ${isWinner ? "text-emerald-600 dark:text-emerald-300" : "text-slate-400"}">
+                  ${isWinner ? "+1 คะแนน" : "0 คะแนน"}
+                </span>
+              </div>
+            `;
+          })
+          .join("");
+
+        const nextBtn = document.getElementById("btn-online-next-round");
+        const waitingNextText = document.getElementById("online-waiting-next-text");
+
+        if (isHost) {
+          nextBtn.classList.remove("hidden");
+          waitingNextText.classList.add("hidden");
+          nextBtn.textContent =
+            currentRound >= totalRounds ? "ดูสรุปผลการแข่งขัน" : `เริ่มรอบที่ ${currentRound + 1} →`;
+        } else {
+          nextBtn.classList.add("hidden");
+          waitingNextText.classList.remove("hidden");
+        }
+      }
+
+      // ---------------- PHASE: FINISHED ----------------
+      else if (state.phase === "finished") {
+        document.getElementById("online-phase-finished").classList.remove("hidden");
+        document.getElementById("online-room-status-text").textContent = "จบการแข่งขันแล้ว!";
+
+        const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const topScore = sorted[0]?.score || 0;
+        const champions = sorted.filter((p) => (p.score || 0) === topScore);
+
+        document.getElementById("online-final-headline").textContent =
+          topScore === 0
+            ? "เสมอกันทั้งหมด!"
+            : champions.length > 1
+            ? `แชมป์ร่วม: ${champions.map((c) => c.name).join(" & ")}`
+            : `ผู้ชนะคือ ${champions[0].name}!`;
+
+        const standings = document.getElementById("online-final-standings");
+        standings.innerHTML = sorted
+          .map((p, idx) => {
+            const isChamp = (p.score || 0) === topScore && topScore > 0;
+            return `
+              <div class="rounded-2xl p-3.5 flex items-center justify-between ${isChamp ? "bg-amber-500/20 border border-amber-400" : "bg-white/60 dark:bg-slate-900/60"}">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full font-extrabold text-sm flex items-center justify-center ${isChamp ? "bg-amber-500 text-white" : "bg-slate-200 dark:bg-slate-800"}">
+                    ${idx + 1}
+                  </span>
+                  <span class="font-bold text-slate-900 dark:text-white">${p.name}</span>
+                </div>
+                <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${p.score || 0} แต้ม</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        document.getElementById("btn-online-rematch").classList.toggle("hidden", !isHost);
+
+        // Save each player's own match result once per match
+        const matchKey = `${onlineState.roomCode}_${meta.createdAt || "m"}_${totalRounds}`;
+        if (onlineState.recordedMatchKey !== matchKey) {
+          onlineState.recordedMatchKey = matchKey;
+          const myPlayer = playersMap[uid];
+          const didWin = topScore > 0 && (myPlayer?.score || 0) === topScore;
+          await recordMyOnlineMatchStats(uid, didWin, myPlayer?.score || 0);
+        }
+      }
+    }
+
+    // Submit Secret Choice (Anti-duplicate write protected by RTDB rules + client guard)
+    async function submitOnlineChoice(weapon) {
+      if (!onlineState.roomCode || !onlineState.user || !db) return;
+      const code = onlineState.roomCode;
+      const uid = onlineState.user.uid;
+      const round = onlineState.roomData?.state?.currentRound || 1;
+
+      if (onlineState.roomData?.roundStatus?.[round]?.[uid]) {
+        return; // Already submitted
+      }
+
+      try {
+        sfx.lock();
+        onlineState.myChoiceForCurrentRound = weapon;
+
+        // 1. Write secret choice (readable only by self until phase === 'revealing')
+        await set(ref(db, `${ROOT_NS}/rooms/${code}/secretChoices/${round}/${uid}`), weapon);
+
+        // 2. Write public lock-in boolean flag (true)
+        await set(ref(db, `${ROOT_NS}/rooms/${code}/roundStatus/${round}/${uid}`), true);
+      } catch (err) {
+        console.error("Submit choice error:", err);
+        onlineState.myChoiceForCurrentRound = null;
+        showToast("ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง", "error");
+      }
+    }
+
+    // Atomic Round Resolution using Firebase Transaction (Prevents double scoring!)
+    async function tryResolveOnlineRound(roomCode, round, playersList) {
+      const stateRef = ref(db, `${ROOT_NS}/rooms/${roomCode}/state`);
+
+      try {
+        const txResult = await runTransaction(stateRef, (currentState) => {
+          if (!currentState) return currentState;
+          // Guard: Only transition if still in 'choosing' and this round hasn't been scored yet
+          if (currentState.phase !== "choosing" || currentState.currentRound !== round || (currentState.scoredRound || 0) >= round) {
+            return; // Abort transaction cleanly
+          }
+          return {
+            ...currentState,
+            phase: "revealing",
+            scoredRound: round
+          };
+        });
+
+        // Only the single client whose transaction committed calculates and adds scores!
+        if (txResult.committed) {
+          const choicesSnap = await get(ref(db, `${ROOT_NS}/rooms/${roomCode}/secretChoices/${round}`));
+          const choicesMap = choicesSnap.val() || {};
+
+          const entries = playersList.map((p) => ({
+            id: p.uid,
+            name: p.name,
+            choice: choicesMap[p.uid]
+          }));
+
+          const evalResult = evaluateMultiplayerRPS(entries);
+          const updates = {};
+          updates[`${ROOT_NS}/rooms/${roomCode}/state/lastResultText`] = evalResult.summaryText;
+
+          if (!evalResult.isDraw) {
+            sfx.win();
+            evalResult.winnerIds.forEach((winnerUid) => {
+              const prevScore = playersList.find((p) => p.uid === winnerUid)?.score || 0;
+              updates[`${ROOT_NS}/rooms/${roomCode}/players/${winnerUid}/score`] = prevScore + 1;
+            });
+          } else {
+            sfx.draw();
+          }
+
+          await update(ref(db), updates);
+        }
+      } catch (err) {
+        console.warn("Round resolution transaction note:", err);
+      }
+    }
+
+    // Host Advances Round or Finishes Game
+    async function hostAdvanceOnlineRound() {
+      const code = onlineState.roomCode;
+      const data = onlineState.roomData;
+      if (!code || !data || data.meta?.hostUid !== onlineState.user?.uid) return;
+
+      const currentRound = data.state?.currentRound || 1;
+      const totalRounds = data.meta?.totalRounds || 5;
+
+      try {
+        onlineState.myChoiceForCurrentRound = null;
+        if (currentRound >= totalRounds) {
+          await update(ref(db, `${ROOT_NS}/rooms/${code}/state`), {
+            phase: "finished"
+          });
+        } else {
+          await update(ref(db, `${ROOT_NS}/rooms/${code}/state`), {
+            phase: "choosing",
+            currentRound: currentRound + 1,
+            lastResultText: ""
+          });
+        }
+      } catch (err) {
+        showToast("ไม่สามารถเปลี่ยนรอบได้: " + err.message, "error");
+      }
+    }
+
+    // Host Rematch Reset
+    async function hostRematchOnlineRoom() {
+      const code = onlineState.roomCode;
+      const data = onlineState.roomData;
+      if (!code || !data || data.meta?.hostUid !== onlineState.user?.uid) return;
+
+      try {
+        const updates = {};
+        updates[`${ROOT_NS}/rooms/${code}/state`] = {
+          phase: "choosing",
+          currentRound: 1,
+          scoredRound: 0,
+          lastResultText: ""
+        };
+        updates[`${ROOT_NS}/rooms/${code}/secretChoices`] = null;
+        updates[`${ROOT_NS}/rooms/${code}/roundStatus`] = null;
+
+        Object.keys(data.players || {}).forEach((pUid) => {
+          updates[`${ROOT_NS}/rooms/${code}/players/${pUid}/score`] = 0;
+        });
+
+        onlineState.myChoiceForCurrentRound = null;
+        onlineState.recordedMatchKey = null;
+        await update(ref(db), updates);
+        showToast("เริ่มแมตช์ใหม่แล้ว!", "success");
+      } catch (err) {
+        showToast("รีเซ็ตห้องไม่สำเร็จ: " + err.message, "error");
+      }
+    }
+
+    // Record Personal Match Stats in /rps_party4/users/{uid}/stats
+    async function recordMyOnlineMatchStats(uid, didWin, earnedScore) {
+      if (!db || !uid) return;
+      try {
+        const statsRef = ref(db, `${ROOT_NS}/users/${uid}/stats`);
+        await runTransaction(statsRef, (curr) => {
+          const base = curr || { wins: 0, gamesPlayed: 0, totalScore: 0 };
+          return {
+            wins: (base.wins || 0) + (didWin ? 1 : 0),
+            gamesPlayed: (base.gamesPlayed || 0) + 1,
+            totalScore: (base.totalScore || 0) + earnedScore,
+            updatedAt: Date.now()
+          };
+        });
+        await loadUserStats(uid);
+      } catch (err) {
+        console.warn("Save stats note:", err);
+      }
+    }
+
+    // ========================================================================
+    // 8. EVENT LISTENERS BINDING
+    // ========================================================================
+    function bindAllEvents() {
+      // Header controls
+      document.getElementById("btn-home-logo").addEventListener("click", () => {
+        sfx.tap();
+        if (!onlineState.roomCode) showView("view-home");
+      });
+
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundState.enabled = !soundState.enabled;
+        document.getElementById("icon-sound").innerHTML = soundState.enabled ? UI_ICONS.soundOn : UI_ICONS.soundOff;
+        if (soundState.enabled) sfx.tap();
+        showToast(soundState.enabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+      });
+
+      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+        sfx.tap();
+        themeMode = themeMode === "system" ? "dark" : themeMode === "dark" ? "light" : "system";
+        applyTheme();
+        const label = themeMode === "system" ? "ตามระบบมือถือ" : themeMode === "dark" ? "โหมดมืด (Dark)" : "โหมดสว่าง (Light)";
+        showToast(`ธีมหน้าจอ: ${label}`, "info");
+      });
+
+      // Setup & Guide Modal
+      document.getElementById("btn-open-guide").addEventListener("click", () => {
+        sfx.tap();
+        document.getElementById("modal-guide").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-guide-modal").addEventListener("click", () => {
+        document.getElementById("modal-guide").classList.add("hidden");
+      });
+      document.getElementById("btn-copy-rules").addEventListener("click", () => {
+        const text = document.getElementById("firebase-rules-code").textContent;
+        copyTextSafe(text, "คัดลอก Firebase Security Rules เรียบร้อย!");
+      });
+      document.getElementById("btn-copy-sw").addEventListener("click", () => {
+        const text = document.getElementById("sw-code-snippet").textContent;
+        copyTextSafe(text, "คัดลอกโค้ด Service Worker (sw.js) เรียบร้อย!");
+      });
+
+      // PWA Install Button
+      document.getElementById("btn-trigger-pwa-install").addEventListener("click", async () => {
+        sfx.tap();
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === "accepted") {
+            showToast("กำลังติดตั้งแอปลงหน้าจอหลัก...", "success");
+          }
+          deferredInstallPrompt = null;
+        } else {
+          document.getElementById("modal-guide").classList.remove("hidden");
+        }
+      });
+
+      // Offline Setup Flow
+      document.getElementById("btn-start-offline-setup").addEventListener("click", () => {
+        sfx.tap();
+        renderOfflineNameInputs();
+        showView("view-offline-setup");
+      });
+      document.getElementById("btn-offline-back-home").addEventListener("click", () => {
+        sfx.tap();
+        showView("view-home");
+      });
+
+      document.querySelectorAll(".offline-count-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sfx.tap();
+          offlineState.playerCount = Number(btn.getAttribute("data-count"));
+          document.querySelectorAll(".offline-count-btn").forEach((b) => {
+            const active = Number(b.getAttribute("data-count")) === offlineState.playerCount;
+            b.className = active
+              ? "offline-count-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn border-2 border-indigo-600 bg-indigo-600 text-white"
+              : "offline-count-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn liquid-glass text-slate-800 dark:text-slate-200";
+          });
+          renderOfflineNameInputs();
+        });
+      });
+
+      document.querySelectorAll(".offline-round-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sfx.tap();
+          offlineState.totalRounds = Number(btn.getAttribute("data-rounds"));
+          document.querySelectorAll(".offline-round-btn").forEach((b) => {
+            const active = Number(b.getAttribute("data-rounds")) === offlineState.totalRounds;
+            b.className = active
+              ? "offline-round-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn border-2 border-indigo-600 bg-indigo-600 text-white"
+              : "offline-round-btn min-h-[52px] rounded-2xl font-bold text-base pixel-btn liquid-glass text-slate-800 dark:text-slate-200";
+          });
+        });
+      });
+
+      document.getElementById("btn-launch-offline-game").addEventListener("click", () => {
+        sfx.tap();
+        startOfflineMatch();
+      });
+
+      // Offline Arena Controls
+      document.getElementById("btn-off-ready-pick").addEventListener("click", () => {
+        sfx.tap();
+        showOfflinePicker();
+      });
+      document.querySelectorAll(".off-weapon-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleOfflinePick(btn.getAttribute("data-weapon"));
+        });
+      });
+      document.getElementById("btn-off-next-round").addEventListener("click", () => {
+        sfx.tap();
+        advanceOfflineRound();
+      });
+      document.getElementById("btn-off-rematch").addEventListener("click", () => {
+        sfx.tap();
+        offlineState.currentRound = 1;
+        offlineState.turnIndex = 0;
+        offlineState.players.forEach((p) => {
+          p.score = 0;
+          p.currentChoice = null;
+        });
+        renderOfflineScoreboard();
+        showOfflineCurtain();
+      });
+      document.getElementById("btn-off-summary-home").addEventListener("click", () => {
+        sfx.tap();
+        showView("view-home");
+      });
+      document.getElementById("btn-quit-offline-game").addEventListener("click", () => {
+        sfx.tap();
+        showView("view-home");
+      });
+
+      // Auth & Profile Controls
+      document.getElementById("btn-google-login").addEventListener("click", () => {
+        sfx.tap();
+        signInWithGoogle();
+      });
+      document.getElementById("btn-guest-login").addEventListener("click", () => {
+        sfx.tap();
+        signInAsGuest();
+      });
+
+      document.getElementById("btn-user-profile").addEventListener("click", () => {
+        if (!onlineState.user) return;
+        sfx.tap();
+        const name = getUserDisplayName(onlineState.user);
+        document.getElementById("modal-profile-name").textContent = name;
+        document.getElementById("modal-profile-uid").textContent = `UID: ${onlineState.user.uid}`;
+        document.getElementById("modal-profile-avatar").src = onlineState.user.photoURL || getDefaultAvatar(name);
+        document.getElementById("input-update-profile-name").value = name;
+        document.getElementById("modal-profile").classList.remove("hidden");
+      });
+
+      document.getElementById("btn-close-profile-modal").addEventListener("click", () => {
+        document.getElementById("modal-profile").classList.add("hidden");
+      });
+
+      document.getElementById("btn-save-profile-name").addEventListener("click", async () => {
+        const newName = document.getElementById("input-update-profile-name").value.trim();
+        if (!newName || !onlineState.user) return;
+        try {
+          await updateProfile(onlineState.user, { displayName: newName });
+          updateAuthUI(onlineState.user);
+          document.getElementById("modal-profile-name").textContent = newName;
+          if (onlineState.roomCode) {
+            await update(ref(db, `${ROOT_NS}/rooms/${onlineState.roomCode}/players/${onlineState.user.uid}`), {
+              name: newName
+            });
+          }
+          showToast("อัปเดตชื่อเล่นเรียบร้อย!", "success");
+        } catch (err) {
+          showToast("ไม่สามารถเปลี่ยนชื่อได้", "error");
+        }
+      });
+
+      document.getElementById("btn-sign-out").addEventListener("click", async () => {
+        if (onlineState.roomCode) await leaveOnlineRoom(true);
+        if (auth) await signOut(auth);
+        document.getElementById("modal-profile").classList.add("hidden");
+        showToast("ออกจากระบบแล้ว", "info");
+      });
+
+      // Create & Join Online Room Modals
+      let createRoomRounds = 5;
+      document.getElementById("btn-open-create-room").addEventListener("click", () => {
+        sfx.tap();
+        document.getElementById("modal-create-room").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-create-modal").addEventListener("click", () => {
+        document.getElementById("modal-create-room").classList.add("hidden");
+      });
+      document.querySelectorAll(".create-room-round-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sfx.tap();
+          createRoomRounds = Number(btn.getAttribute("data-rounds"));
+          document.querySelectorAll(".create-room-round-btn").forEach((b) => {
+            const active = Number(b.getAttribute("data-rounds")) === createRoomRounds;
+            b.className = active
+              ? "create-room-round-btn min-h-[50px] rounded-2xl font-bold text-sm pixel-btn bg-indigo-600 text-white"
+              : "create-room-round-btn min-h-[50px] rounded-2xl font-bold text-sm pixel-btn liquid-glass";
+          });
+        });
+      });
+
+      document.getElementById("btn-confirm-create-room").addEventListener("click", () => {
+        sfx.tap();
+        const customName = document.getElementById("input-host-display-name").value;
+        createOnlineRoom(createRoomRounds, customName);
+      });
+
+      document.getElementById("btn-join-room").addEventListener("click", () => {
+        sfx.tap();
+        const code = document.getElementById("input-join-code").value.trim();
+        joinOnlineRoom(code);
+      });
+
+      // Online Room Controls
+      document.getElementById("btn-share-room").addEventListener("click", async () => {
+        sfx.tap();
+        const code = onlineState.roomCode;
+        if (!code) return;
+        const shareUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+        const shareText = `มาเล่น Rock Paper Scissors Party 4 ด้วยกัน! รหัสห้อง: ${code}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "Rock Paper Scissors Party 4",
+              text: shareText,
+              url: shareUrl
+            });
+            return;
+          } catch (_) {
+            // Fallback to copy if user cancels or share fails
+          }
+        }
+        copyTextSafe(`${shareText}\n${shareUrl}`, `คัดลอกลิงก์เชิญห้อง ${code} แล้ว!`);
+      });
+
+      document.getElementById("btn-leave-online-room").addEventListener("click", () => {
+        sfx.tap();
+        leaveOnlineRoom(true);
+      });
+
+      document.querySelectorAll(".online-host-round-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = onlineState.roomCode;
+          if (!code || onlineState.roomData?.meta?.hostUid !== onlineState.user?.uid) return;
+          sfx.tap();
+          const newRounds = Number(btn.getAttribute("data-rounds"));
+          await update(ref(db, `${ROOT_NS}/rooms/${code}/meta`), { totalRounds: newRounds });
+        });
+      });
+
+      document.getElementById("btn-host-start-game").addEventListener("click", async () => {
+        const code = onlineState.roomCode;
+        const data = onlineState.roomData;
+        if (!code || !data || data.meta?.hostUid !== onlineState.user?.uid) return;
+        const count = Object.keys(data.players || {}).length;
+        if (count < 2) return showToast("ต้องมีผู้เล่นอย่างน้อย 2 คน", "warning");
+
+        sfx.tap();
+        await update(ref(db, `${ROOT_NS}/rooms/${code}/state`), {
+          phase: "choosing",
+          currentRound: 1,
+          scoredRound: 0,
+          lastResultText: ""
+        });
+      });
+
+      document.querySelectorAll(".online-weapon-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          submitOnlineChoice(btn.getAttribute("data-weapon"));
+        });
+      });
+
+      document.getElementById("btn-online-next-round").addEventListener("click", () => {
+        sfx.tap();
+        hostAdvanceOnlineRound();
+      });
+
+      document.getElementById("btn-online-rematch").addEventListener("click", () => {
+        sfx.tap();
+        hostRematchOnlineRoom();
+      });
+
+      document.getElementById("btn-online-finish-leave").addEventListener("click", () => {
+        sfx.tap();
+        leaveOnlineRoom(true);
+      });
+    }
+
+    // ========================================================================
+    // 9. BOOTSTRAP APPLICATION
+    // ========================================================================
+    initPWA();
+    setupConnectionMonitor();
+    bindAllEvents();
+  </script>
+</body>
+</html>
